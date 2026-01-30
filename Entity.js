@@ -1,7 +1,7 @@
 //Some random Code that will make creatures from the dephts of the end of the endings
 
 class Entity{
-	
+	//new 
 	constructor(){
 		//stats
 		this.hp = 100;
