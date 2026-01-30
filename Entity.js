@@ -48,7 +48,7 @@ class Player extends Entity{
 		this.x = 8;
 		this.y = 8;
 		this.pic = new Image()
-		this.pic.src = "C:/Users/maste/Documents/ComputerGraphics/Assets/SlimeT.png";
+		this.pic.src = "Assets/SlimeT.png";
 	}
 	healthBar(){
 		let health = (64*(this.hp/this.mhp))
@@ -146,19 +146,19 @@ class Enemy extends Entity{
 class Knight extends Enemy{
 	constructor(x,y){
 		super(x,y, 80, 3, 5);
-		this.pic.src = "C:/Users/maste/Documents/ComputerGraphics/Assets/KinghtT.png";
+		this.pic.src = "Assets/KinghtT.png";
 	}
 }
 class Zombie extends Enemy{
 	constructor(x,y){
 		super(x,y, 100, 2, 1);
-		this.pic.src = "C:/Users/maste/Documents/ComputerGraphics/Assets/ZombieT.png";
+		this.pic.src = "Assets/ZombieT.png";
 	}
 }
 class Rocky extends Enemy{
 	constructor(x,y){
 		super(x,y, 100, 1, 3);
-		this.pic.src = "C:/Users/maste/Documents/ComputerGraphics/Assets/RockyT.png";
+		this.pic.src = "Assets/RockyT.png";
 	}
 }
 
