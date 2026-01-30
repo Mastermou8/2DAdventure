@@ -1,0 +1,310 @@
+<!DOCTYPE HTML>
+<HTML lang="en">
+	<HEAD>
+		<TITLE>2D Maze Adventure</TITLE>
+		<!-- .js files go here -->
+		<script src="Entity.js"></script>
+		
+		<!--helper functions -->
+		<style>
+			body {
+				text-align: center;
+				font-family: Arial, sans-serif;
+			}
+			#maze {
+				border: 2px solid #000;
+			}
+			.controls {
+				margin: 20px;
+			}
+			.controls button {
+				width: 80px;
+				height: 80px;
+				font-size: 24px;
+				margin: 5px;
+				cursor: pointer;
+				background-color: #4CAF50;
+				color: white;
+				border: none;
+				border-radius: 5px;
+			}
+			.controls button:hover {
+				background-color: #45a049;
+			}
+			.controls button:active {
+				background-color: #3d8b40;
+			}
+			#btnUp {
+				display: block;
+				margin: 0 auto;
+			}
+			.row {
+				text-align:center;
+			}
+		</style>
+		<!--main Class -->
+		<Script>
+		
+			class MainC{
+				constructor(){
+					//setInterval(() => this.enemyMove(), 500);
+					this.player = new Player();
+					this.enemies = [];
+					this.enemies.push(new Zombie(2,2));
+					this.enemies.push(new Knight(3,3));
+					this.enemies.push(new Rocky(4,4));
+					
+					setInterval(Paint_Scene, 100);  // Start the animation loop
+					this.mapr =[
+					[1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+					[1, 1, 0, 0, 0, 0, 0, 0, 3, 1],
+					[1, 0, 0, 2, 2, 2, 0, 0, 0, 1],
+					[1, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+					[1, 0, 2, 0, 0, 0, 0, 0, 0, 1],
+					[1, 0, 0, 0, 2, 2, 2, 2, 2, 1],
+					[1, 0, 0, 0, 0, 0, 2, 0, 0, 1],
+					[1, 0, 2, 0, 0, 0, 2, 0, 0, 1],
+					[1, 3, 2, 0, 0, 0, 0, 0, 0, 1],
+					[1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+					]
+					//0:Empty, 1:Rock, 2:Tree, 3:Potion; 
+					
+				}
+				updateAll(){
+					//Will update very creature and PLayer pos.
+					
+				}
+				renderAll(){
+					this.drawMap();
+					for (let i = 0; i < this.enemies.length; i++){
+						this.enemies[i].render();
+					}
+					this.player.render();
+					//here we will render every object
+				}
+				drawMap(){
+				
+				//grid Lines
+					ctx.lineWidth = 2;
+					for (let x = 0; x <= 640; x += 64){
+					
+					ctx.beginPath();
+					ctx.moveTo(x, 0);//start
+					ctx.lineTo(x,640);//end
+					ctx.strokeStyle = "#000"; 
+					ctx.stroke();
+					}
+					
+					for (let y = 0; y <= 640; y += 64){
+					ctx.beginPath();
+					ctx.moveTo(0, y);//start
+					ctx.lineTo(640, y);//end
+					ctx.strokeStyle = "#000"; 
+					ctx.stroke();
+					}
+					//rocks and trees
+					for (let row = 0; row < this.mapr.length; row++){
+						for (let col = 0; col <this.mapr[row].length; col++){
+							let x = col * 64;
+							let y = row * 64;
+							
+							if (this.mapr[row][col]=== 1){
+								let obstacle = new Obstacle(x, y);
+								obstacle.rock();
+							}
+							if (this.mapr[row][col]=== 2){
+								let obstacle = new Obstacle(x, y);
+								obstacle.tree();
+							}
+							if (this.mapr[row][col]=== 3){
+								let obstacle = new Obstacle(x, y);
+								obstacle.potion();
+							}
+						}
+					}
+				}
+				
+				enemyMove(){	
+				for (let i = 0; i < this.enemies.length; i++){
+					this.enemies[i].randomMove(this.mapr, this.player, this.enemies);
+				}
+			}
+			}
+			
+			//function entityMove(){
+			//call when player moves
+			function moveUp(){
+				
+				if(myMain.mapr[myMain.player.y-1][myMain.player.x] == 2 ||myMain.mapr[myMain.player.y-1][myMain.player.x] == 1){
+					//nothing
+				} else {
+					for(let i = 0; i < myMain.enemies.length; i++){
+						if(myMain.enemies[i].x == myMain.player.x && myMain.enemies[i].y == myMain.player.y - 1){
+							
+							myMain.enemies[i].damage(myMain.player);
+							
+							//check if enemy dead
+							if(myMain.enemies[i].hp <= 0){
+								console.log("Enemy defeated!");
+								myMain.enemies.splice(i, 1);  
+							}
+							
+							myMain.enemyMove(); 
+							return;  
+						}
+					}
+				myMain.player.moveUp();
+				myMain.enemyMove();
+					if(myMain.mapr[myMain.player.y][myMain.player.x] == 3){
+						myMain.player.pickupPotion();
+						myMain.mapr[myMain.player.y][myMain.player.x] = 0;
+					}
+				}
+			}
+			function moveDown(){
+				
+				if(myMain.mapr[myMain.player.y+1][myMain.player.x] == 2 ||myMain.mapr[myMain.player.y+1][myMain.player.x] == 1){
+					//nothing
+				} else{
+					for(let i = 0; i < myMain.enemies.length; i++){
+						if(myMain.enemies[i].x == myMain.player.x && myMain.enemies[i].y == myMain.player.y + 1){
+							
+							myMain.enemies[i].damage(myMain.player);
+							
+							//check if enemy dead
+							if(myMain.enemies[i].hp <= 0){
+								console.log("Enemy defeated!");
+								myMain.enemies.splice(i, 1);  
+							}
+							
+							myMain.enemyMove(); 
+							return;  
+						}
+					}
+					myMain.player.moveDown();
+					myMain.enemyMove();
+					if(myMain.mapr[myMain.player.y][myMain.player.x] == 3){
+						myMain.player.pickupPotion();
+						myMain.mapr[myMain.player.y][myMain.player.x] = 0;
+					}
+				}
+				
+			}
+			function moveLeft(){
+			
+				if(myMain.mapr[myMain.player.y][myMain.player.x-1] == 2 ||myMain.mapr[myMain.player.y][myMain.player.x-1] == 1){
+					//nothing
+				} else{
+						for(let i = 0; i < myMain.enemies.length; i++){
+						if(myMain.enemies[i].x == myMain.player.x - 1 && myMain.enemies[i].y == myMain.player.y ){
+							
+							myMain.enemies[i].damage(myMain.player);
+							
+							//check if enemy dead
+							if(myMain.enemies[i].hp <= 0){
+								console.log("Enemy defeated!");
+								myMain.enemies.splice(i, 1);  
+							}
+							
+							myMain.enemyMove(); 
+							return;  
+							}
+						}
+						myMain.player.moveLeft();
+						myMain.enemyMove();
+						if(myMain.mapr[myMain.player.y][myMain.player.x] == 3){
+							myMain.player.pickupPotion();
+							myMain.mapr[myMain.player.y][myMain.player.x] = 0;
+						}
+						}
+				
+			}
+			function moveRight(){
+			
+				if(myMain.mapr[myMain.player.y][myMain.player.x+1] == 2 ||myMain.mapr[myMain.player.y][myMain.player.x+1] == 1){
+					//nothing
+				} else{
+						for(let i = 0; i < myMain.enemies.length; i++){
+						if(myMain.enemies[i].x == myMain.player.x + 1 && myMain.enemies[i].y == myMain.player.y ){
+							
+							myMain.enemies[i].damage(myMain.player);
+							
+							//check if enemy dead
+							if(myMain.enemies[i].hp <= 0){
+								console.log("Enemy defeated!");
+								myMain.enemies.splice(i, 1);  
+							}
+							
+							myMain.enemyMove(); 
+							return;  
+							}
+						}
+						myMain.player.moveRight();
+						myMain.enemyMove();
+						if(myMain.mapr[myMain.player.y][myMain.player.x] == 3){
+							myMain.player.pickupPotion();
+							myMain.mapr[myMain.player.y][myMain.player.x] = 0;
+						}
+						}
+				
+			}
+			
+			
+			
+			function Paint_Scene(){
+				//draw a backrgound
+				//(0,0,640,400)
+				ctx.clearRect(0,0,640,640);
+			
+				//change color 
+				//Fill with a color
+				ctx.fillStyle = "#1B5"; // 
+				ctx.fillRect(0,0,640,640);
+				if(myMain.player.hp <= 0){
+				ctx.fillStyle = "#F00";
+				ctx.font = "48px Arial";
+				ctx.fillText("YOU LOST THE GAME", 100, 320);
+				return;  
+				}
+				
+				if(myMain.enemies.length === 0){
+					ctx.fillStyle = "#0F0";
+					ctx.font = "48px Arial";
+					ctx.fillText("YOU WIN!", 220, 320);
+					return;
+				}
+			
+				//Update objects and re render
+				myMain.updateAll();
+				myMain.renderAll();
+			}
+		</Script>
+	</HEAD>
+	<BODY>
+		<HEADER>
+			<h1>The Game</h1>
+		</HEADER>
+		
+		<CANVAS id="maze" width="640" height="640">
+			Your browser was almost capable of running this canvas.
+		</CANVAS>
+		<div class="controls">
+			<button id="btnUp" onclick="moveUp()">^</button>
+			<div class="row">
+			<button id="btnLeft" onclick="moveLeft()"><</button>
+			
+			<button id="btnDown" onclick="moveDown()">v</button>
+			
+			<button id="btnRight" onclick="moveRight()">></button>
+			</div>
+		</div>
+		<FOOTER>
+		</FOOTER>
+		<SCRIPT>
+			var canvas = document.getElementById("maze");
+			var ctx = canvas.getContext("2d");
+			
+			myMain = new MainC();
+		</SCRIPT>
+	</BODY>
+</HTML>
